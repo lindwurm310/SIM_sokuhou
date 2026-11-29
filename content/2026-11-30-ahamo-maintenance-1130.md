@@ -13,6 +13,7 @@ end: 2026-12-01
 image: https://cache.cil.ahamo.com/common/images/img_ogp.png
 image_credit: ahamo公式サイト
 source: https://k-tai.watch.impress.co.jp/docs/news/2160161.html
+image_size: 1200x630
 ---
 ahamoが、**12月1日のリニューアル**（料金プランの[3段階制への改定](https://simsoku.com/articles/2026-11-27-ahamo-renewal-1201)）に向けて、Webサイトの**臨時メンテナンス**を行います。
 
