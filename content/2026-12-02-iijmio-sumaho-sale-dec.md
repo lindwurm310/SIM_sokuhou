@@ -7,7 +7,7 @@ thumb: 乗り換えで1980円〜 1/4まで
 lead: IIJmioが12月1日から「スマホ大特価セール」の12月版を始めました。他社から乗り換えて音声SIMとセットで買うと、中古のiPhone SE（第2世代）が1980円、OPPO A5 5Gが2990円、Galaxy A25 5Gが4980円に。未使用品のiPhone 16も10万9800円です。期間は2027年1月4日21時59分まで。
 point: 年末年始をまたいで長めに開かれているので、ゆっくり選べます。ただし過去12カ月にIIJmioの端末特別価格を使った人は対象外なので、前回のセールで買った人は注意しましょう。
 x_intro: IIJmioのスマホセールが12月版になったよ。
-tags: MNP, 端末割引, 一括1円, iPhone, Android
+tags: MNP, 端末割引, iPhone, Android
 period: 2026年12月1日〜2027年1月4日 21:59
 end: 2027-01-04
 source: https://www.iijmio.jp/info/iij/1795480853.html
