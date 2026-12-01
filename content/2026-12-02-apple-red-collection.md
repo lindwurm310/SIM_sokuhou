@@ -12,6 +12,7 @@ period: 2026年11月30日注文開始、12月1日発売
 image: https://www.apple.com/newsroom/images/2026/11/apple-unveils-all-new-red-collection-of-products/tile/Apple-RED-product-lineup-lp.jpg.og.jpg?202612010610
 image_credit: Apple公式サイト
 source: https://www.apple.com/jp/newsroom/2026/11/apple-unveils-all-new-red-collection-of-products/
+image_size: 1200x630
 ---
 Appleが、**(PRODUCT)RED**の新しいコレクションを発表しました。11月30日から注文でき、**12月1日（火）に発売**されています。
 

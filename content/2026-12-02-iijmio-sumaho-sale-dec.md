@@ -11,6 +11,7 @@ tags: MNP, 端末割引, iPhone, Android
 period: 2026年12月1日〜2027年1月4日 21:59
 end: 2027-01-04
 source: https://www.iijmio.jp/info/iij/1795480853.html
+image_check: ng
 ---
 格安SIMのIIJmioで、乗り換えと同時にスマホを安く買える**「スマホ大特価セール」**の12月版が始まりました。期間は**12月1日（火）〜2027年1月4日（月）21時59分**です。
 
