@@ -13,6 +13,7 @@ end: 2027-05-31
 image: https://www.qtmobile.jp/img/common/ogp.png
 image_credit: QTモバイル公式サイト
 source: https://www.qtmobile.jp/campaign/official/
+image_check: ng
 ---
 九州電力グループの格安SIM「**QTモバイル**」が、サービス開始10周年を記念した「**10周年大感謝祭**」を始めました。期間は**2026年12月1日〜2027年5月31日**と長めです。
 
