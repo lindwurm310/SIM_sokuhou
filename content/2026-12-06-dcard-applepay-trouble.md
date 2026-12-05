@@ -10,6 +10,7 @@ x_intro: 一部のdカードでApple Payが使えなくなってるよ。
 tags:
 period: 2026年12月4日発表
 source: https://fw.dcard.docomo.ne.jp/std/info/correction20261204.html
+image_check: ng
 ---
 NTTドコモ・フィナンシャルグループが**12月4日**、一部の**dカード**で**Apple Pay**が使えない事象が起きていると発表しました。
 

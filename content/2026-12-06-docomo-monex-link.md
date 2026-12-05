@@ -12,6 +12,7 @@ period: 2026年12月1日〜（dカード PLATINUMの施策は2027年2月28日ま
 image: https://www.docomo-fg.com/common/img/ogp.png
 image_credit: NTTドコモ・フィナンシャルグループ公式サイト
 source: https://www.docomo-fg.com/info/news_release/20261201_002.html
+image_check: ng
 ---
 ドコモが、**マネックス証券の口座とdアカウントを初めて連携**した人にdポイントを贈る2つの施策を、**12月1日**から始めました。2つは併用できます。
 
