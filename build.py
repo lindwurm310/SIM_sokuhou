@@ -385,6 +385,7 @@ def mnp_banner(path):
     if path == MNP_PATH or not items:
         return ""
     top = items[0]
+    pick = MNP_TOP5.get("pick")
     upd = MNP_TOP5["updated"]
     return (f'<div class="mnp-hero"><div class="wrap"><a class="mnp-hero-link" href="{{root}}{MNP_PATH}">'
             f'<span class="mnp-hero-kicker">毎日更新</span>'
@@ -392,7 +393,9 @@ def mnp_banner(path):
             f'<span class="mnp-hero-sub"><strong class="mnp-hero-mark">何度でも使えるキャンペーンだけ！</strong>維持費と還元のバランスで選んだ乗り換えおすすめTOP5</span>'
             f'<span class="mnp-hero-top">いま1位：{html.escape(top["carrier"])}「{html.escape(top["benefit"])}」'
             f'<span class="mnp-hero-date">{int(upd[5:7])}/{int(upd[8:10])}更新</span></span>'
-            f'<span class="mnp-hero-cta">TOP5を見る →</span></a></div></div>')
+            + (f'<span class="mnp-hero-pick">管理人のいまイチオシ：<strong>{html.escape(pick["carrier"])}</strong>'
+               f'「{html.escape(pick["headline"])}」</span>' if pick else "")
+            + f'<span class="mnp-hero-cta">TOP5を見る →</span></a></div></div>')
 
 
 def page(title, main, description=SITE_DESC, sidebar="", path="", image="", head="", image_size=("1200", "630"),
@@ -847,8 +850,31 @@ def main():
             + f'<p class="period">期間：{html.escape(it.get("period") or "終了日未定")}</p>'
             + f'<p class="mnp-rank-links">{"".join(links)}</p>'
             + (cta_box(aff) if aff else "") + "</section>")
-    mnp_toc = "".join(f'<a href="#rank{i}">{i}位 {html.escape(it["carrier"])}</a>'
-                      for i, it in enumerate(MNP_TOP5["items"][:5], 1))
+    pick = MNP_TOP5.get("pick")
+    pick_html = ""
+    if pick:
+        bg, fg = CARRIER_COLORS.get(pick["carrier"], DEFAULT_COLOR)
+        plis = "".join(f"<li>{inline(x)}</li>" for x in pick.get("points", []))
+        plinks = []
+        if pick.get("article") in slugs:
+            plinks.append(f'<a href="articles/{pick["article"]}.html">全機種のお得度を記事で見る →</a>')
+        if pick.get("source"):
+            plinks.append(f'<a href="{html.escape(pick["source"])}" target="_blank" rel="noopener">公式サイトで確認</a>')
+        pick_html = (
+            f'<section class="mnp-pick" id="pick" style="--tbg:{bg};--tfg:{fg}">'
+            f'<p class="mnp-pick-kicker">管理人がいまオススメするのは<strong>{html.escape(pick["carrier"])}</strong>です</p>'
+            + (f'<figure class="mnp-rank-img"><img src="{html.escape(pick["image"])}" alt="{html.escape(pick["carrier"])}" '
+               f'loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">'
+               + (f'<figcaption>画像：{html.escape(pick["image_credit"])}</figcaption>' if pick.get("image_credit") else "")
+               + '</figure>' if pick.get("image") else "")
+            + f'<h2 class="mnp-rank-benefit">{html.escape(pick["headline"])}</h2>'
+            f'<p class="mnp-rank-name">{html.escape(pick.get("name", ""))}</p>'
+            f'<p>{inline(pick.get("summary", ""))}</p>'
+            + (f'<ul>{plis}</ul>' if plis else "")
+            + (f'<p class="mnp-pick-comment">管理人より：{html.escape(pick["comment"])}</p>' if pick.get("comment") else "")
+            + f'<p class="mnp-rank-links">{"".join(plinks)}</p></section>')
+    mnp_toc = (('<a href="#pick">管理人のイチオシ</a>' if pick else "") + "".join(f'<a href="#rank{i}">{i}位 {html.escape(it["carrier"])}</a>'
+                      for i, it in enumerate(MNP_TOP5["items"][:5], 1)))
     mnp_main = (f'<article class="article mnp-page"><h1 class="article-title">{mnp_title}</h1>'
                 f'<p class="article-meta"><time datetime="{upd}">{upd.replace("-", "/")} 更新</time></p>'
                 f'{PR_NOTE.format("本記事") if A8_LINKMGR_ID else ""}'
@@ -857,7 +883,7 @@ def main():
                 '②「過去にその会社を使った人」「同じ特典を受けたことがある人」が対象外になるキャンペーンは、誰でも使えるとは限らないので載せていません。<br>'
                 '条件は変わることがあるので、申し込む前に必ず各社の公式サイトで確認してください。</div>'
                 f'<nav class="matome-toc">{mnp_toc}</nav>'
-                f'<div class="article-body">{"".join(ranks)}</div>'
+                f'<div class="article-body">{pick_html}{"".join(ranks)}</div>'
                 f'<p class="related-more related-matome"><a href="{MATOME_PATH}">ほかの開催中キャンペーンもまとめて見る →</a></p>'
                 '</article>')
     mnp_ld = {"@context": "https://schema.org", "@type": "ItemList", "name": mnp_title,

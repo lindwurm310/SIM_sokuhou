@@ -466,7 +466,7 @@ th { background: var(--green-pale); }
 .mnp-hero-sub { grid-column: 1; font-size: 16px; font-weight: 700; }
 .mnp-hero-top { grid-column: 1; margin-top: 8px; font-size: 15px; font-weight: 700; background: rgba(0,0,0,.18); padding: 6px 10px; justify-self: start; }
 .mnp-hero-date { margin-left: 8px; font-weight: 500; opacity: .9; }
-.mnp-hero-cta { grid-column: 2; grid-row: 1 / span 4; background: #fff; color: var(--orange-text); font-weight: 900; font-size: 18px; padding: 14px 22px; border-radius: 999px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+.mnp-hero-cta { grid-column: 2; grid-row: 1 / span 5; background: #fff; color: var(--orange-text); font-weight: 900; font-size: 18px; padding: 14px 22px; border-radius: 999px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
 .mnp-hero-link:hover .mnp-hero-cta { transform: translateY(-1px); }
 @media (max-width: 640px) {
   .mnp-hero-link { grid-template-columns: 1fr; padding: 18px 0; }
@@ -494,6 +494,15 @@ th { background: var(--green-pale); }
 .mnp-rank-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mnp-rank-carrier, :root:not([data-theme="light"]) .mnp-rank-brand { background: var(--soft); } }
 :root[data-theme="dark"] .mnp-rank-carrier, :root[data-theme="dark"] .mnp-rank-brand { background: var(--soft); }
+/* 管理人のいまイチオシ（mnp_top5.json の pick） */
+.mnp-pick { margin: 0 0 28px; padding: 18px; border: 3px solid var(--orange); background: var(--surface); box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+.mnp-pick-kicker { margin: 0; font-size: clamp(18px, 3vw, 22px); font-weight: 900; color: var(--orange-text); }
+.mnp-pick-kicker strong { font-size: 1.3em; margin: 0 4px; color: var(--tfg); background: var(--tbg); padding: 0 8px; }
+.mnp-pick .mnp-rank-img img { aspect-ratio: auto; max-width: 560px; }
+.mnp-pick-comment { font-weight: 700; color: var(--green); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mnp-pick-kicker strong { background: var(--soft); } }
+:root[data-theme="dark"] .mnp-pick-kicker strong { background: var(--soft); }
+.mnp-hero-pick { grid-column: 1; margin-top: 6px; font-size: 15px; font-weight: 700; background: #fff; color: var(--orange-text); padding: 6px 10px; justify-self: start; }
 .mnp-hero-mark { color: #fff36b; font-size: 1.15em; margin-right: 6px; }
 
 /* AdSense対応：サイト紹介・編集部コメント・終了表示・ガイド */
