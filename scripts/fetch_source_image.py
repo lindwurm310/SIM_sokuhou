@@ -47,6 +47,7 @@ OFFICIAL_DOMAINS = {
     "nothing.tech": "Nothing公式サイト",
     "apple.com": "Apple公式サイト",
     "geo-online.co.jp": "ゲオ公式サイト",
+    "geo-mobile.jp": "ゲオモバイル公式サイト",
 }
 UA = "Mozilla/5.0 (compatible; simsoku-bot/1.0; +https://simsoku.com/)"
 MIN_WIDTH = 600
