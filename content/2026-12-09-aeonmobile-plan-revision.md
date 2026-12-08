@@ -12,6 +12,7 @@ period: 2026年12月21日から
 image: https://aeonmobile.jp/common/img/og2.png
 image_credit: イオンモバイル公式サイト
 source: https://aeonmobile.jp/news/release_261207_01/
+image_check: ng
 ---
 イオンモバイルが、**12月21日（月）**から料金プランを改定します。
 
