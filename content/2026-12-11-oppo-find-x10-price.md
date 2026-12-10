@@ -14,6 +14,7 @@ end: 2027-01-04
 image: https://www.oppo.com/content/dam/oppo_com/common/mkt/v2-2/find-x10-series-en/list-page/find-x10/480-600-blue.png
 image_credit: OPPO公式サイト
 source: https://network.mobile.rakuten.co.jp/product/smartphone/find-x10/
+image_check: ng
 ---
 - **発売日**：12月17日（au・楽天モバイルは12月10日から予約受付中）
 - **楽天モバイル**：Find X10（256GB）一括17万4990円、乗り換え＋25カ月目に返却で**実質9万5760円**
