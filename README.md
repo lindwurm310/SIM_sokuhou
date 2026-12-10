@@ -3,6 +3,7 @@
 携帯各社の期間限定キャンペーンを紹介する静的サイトです。
 
 - 記事は `content/*.md` に1本1ファイルで書きます（先頭の `---` の間に title / date / carrier / lead / tags / period / end / source）。
+- **記事の書き方は `editorial/writing-guide.md` に従います**（タイトルの型、冒頭の要点の早見、記事の種類ごとの見出し、実質負担や相場比較で独自の価値を足すこと）。類似サイト（ケータイ Watch・ITmedia Mobile・比較サイト）の記事の種類・頻度・型は `editorial/competitors.json` にまとめてあり、巡回で新しい傾向に気づいたら追記します。他サイトの文章はコピーしません。
 - `python3 build.py` を実行すると `docs/` にサイトが出力されます（外部ライブラリ不要）。
 - Cloudflare Workers（静的アセット）で公開します。独自ドメイン https://simsoku.com/（`build.py` の `SITE_URL`）。ビルドコマンド `python3 build.py`、デプロイコマンド `npx wrangler deploy`（設定は `wrangler.jsonc`）。`main` に push すると自動で再公開されます。
 - 残り日数の表示を更新するため、GitHub Actions（`.github/workflows/daily-rebuild.yml`）が毎日0時（日本時間）に Cloudflare のデプロイフックを呼びます。フックのURLはリポジトリのシークレット `CLOUDFLARE_DEPLOY_HOOK` に登録してください。
