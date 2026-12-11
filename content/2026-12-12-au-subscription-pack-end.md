@@ -12,6 +12,7 @@ tags:
 period: 2026年12月23日 新規受付終了
 end: 2026-12-23
 source: https://newsroom.kddi.com/news/detail/kddi_nr-1271_4857.html
+image_check: ng
 ---
 - **新規受付の終了日**：12月23日
 - **対象**：ALL STARパック、DAZNパック、ドラマ・バラエティパック、Netflixパック、with Amazonプライムの付いたプラン（計20種類）

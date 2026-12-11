@@ -12,6 +12,7 @@ tags:
 period: 2026年12月16日 改定
 end: 2026-12-15
 source: https://www.docomo.ne.jp/service/smart_anshin_hoshou/
+image_check: ng
 ---
 - **改定日**：12月16日
 - **対象**：12月16日以降に新しく申し込む人

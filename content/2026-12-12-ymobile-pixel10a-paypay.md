@@ -14,6 +14,7 @@ end: 2027-01-12
 image: https://www.ymobile.jp/common_c/images/common/ogp.png
 image_credit: ワイモバイル公式サイト
 source: https://k-tai.watch.impress.co.jp/docs/news/2163964.html
+image_check: ng
 ---
 - **期間**：12月11日〜2027年1月12日14時59分
 - **対象**：他社から乗り換え（MNP）で、シンプル3 M/Lを契約してPixel 10a（128GB）を買う人
