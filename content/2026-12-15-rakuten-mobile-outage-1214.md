@@ -10,6 +10,7 @@ x_intro: 楽天モバイルで12月14日午後に申し込みの障害があっ�
 tags:
 period: 2026年12月14日 14時30分ごろ〜15時26分ごろ
 source: https://network.mobile.rakuten.co.jp/information/failure/4045/
+image_check: ng
 ---
 - **発生**：12月14日 午後2時30分ごろ〜午後3時26分ごろ
 - **影響**：申し込み・MNP開通・プラン変更などの手続き

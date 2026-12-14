@@ -14,6 +14,7 @@ end: 2026-12-24
 image: https://www.linemo.jp/assets/images/ogp/info.png
 image_credit: LINEMO公式サイト
 source: https://www.linemo.jp/campaign/syukakusai/202612/1214/
+image_size: 1200x630
 ---
 - **期間**：12月24日まで
 - **対象**：新しく契約（新しい番号・他社からの乗り換え）する人、ベストプランVにプラン変更する人
