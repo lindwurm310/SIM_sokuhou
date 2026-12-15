@@ -10,6 +10,7 @@ x_intro: 楽天モバイルでSIMを再発行するときは本人確認が必�
 tags: セキュリティ
 period: 2026年12月16日から順次
 source: https://network.mobile.rakuten.co.jp/information/news/service/3922/
+image_check: ng
 ---
 - **開始**：12月16日から順次
 - **対象の手続き**：SIMカード再発行、eSIM再発行、SIM→eSIM、eSIM→SIM

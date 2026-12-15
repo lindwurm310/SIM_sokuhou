@@ -12,6 +12,7 @@ tags: MNP, 端末割引, iPhone, Android
 period: 2026年12月14日 15時〜12月25日 15時
 end: 2026-12-25
 source: https://www.softbank.jp/mobile/campaigns/list/nenmatsu-mobile-sale/
+image_check: ng
 ---
 - **期間**：12月14日15時〜12月25日15時（在庫がなくなり次第終了）
 - **対象**：他社から乗り換え（MNP）でソフトバンクオンラインショップから買う個人の人
