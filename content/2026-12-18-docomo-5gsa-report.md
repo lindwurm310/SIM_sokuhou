@@ -11,6 +11,9 @@ x_intro: ドコモの5G SA障害の原因がわかったよ。補償はしない
 tags:
 period: 2026年12月17日 発表
 source: https://www.docomo.ne.jp/info/news_release/2026/12/17_00.html
+image: https://www.docomo.ne.jp/images_osp/common/header/logo_header_ogp.png
+image_credit: ドコモ公式サイト
+image_size: 1200x630
 ---
 - **発表**：12月17日（総務省への報告は12月16日までに3件とも提出）
 - **原因**：5G SA専用の交換機の**2つのソフトウェアのバグ**（メモリー管理の不具合、混雑を抑える機能の不具合）と、通信の集中、作業の判断ミス

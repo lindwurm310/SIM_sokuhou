@@ -11,6 +11,7 @@ x_intro: ソフトバンク系でiPhoneとAndroidの間のeSIMの引っ越しが
 tags:
 period: 2026年12月16日 開始
 source: https://www.softbank.jp/mobile/info/personal/news/service/20261216a/
+image_check: ng
 ---
 - **開始**：12月16日
 - **対象のブランド**：ソフトバンク、ワイモバイル、LINEMO
