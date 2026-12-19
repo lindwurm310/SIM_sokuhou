@@ -20,6 +20,7 @@ import hashlib
 import hmac
 import json
 import os
+import random
 import re
 import secrets
 import sys
@@ -65,20 +66,13 @@ def hashtag(name):
     return "#" + re.sub(r"[^\w]", "", name)
 
 
-# x_intro がない記事の一言。語尾が毎回「〜だよ」にならないよう、記事名で決まった1つを使う。
-DEFAULT_INTROS = [
-    "{c}のおトクな情報だよ。",
-    "{c}の新しい情報が出ました！",
-    "{c}を使っている人は要チェック！",
-    "{c}の気になるニュースです。",
-    "{c}でうれしいお知らせがあるみたい。",
-    "{c}の最新情報、見逃さないでね！",
-]
+# x_intro がない記事の一言。editorial/x_intro_styles.json の fallback からランダムに選ぶ
+# （同じ記事なら何度作っても同じ文になるよう、記事名を種にする）。
+STYLES = json.loads((ROOT / "editorial" / "x_intro_styles.json").read_text(encoding="utf-8"))
 
 
 def default_intro(carrier, slug):
-    text = DEFAULT_INTROS[int(hashlib.md5(slug.encode()).hexdigest(), 16) % len(DEFAULT_INTROS)]
-    return text.format(c=carrier) if carrier else text.replace("{c}の", "").replace("{c}を", "SIMを").replace("{c}で", "")
+    return random.Random(slug).choice(STYLES["fallback"]).format(c=carrier or "格安SIM")
 
 
 def compose(meta, slug, include_url=True, measure=weight, limit=MAX_WEIGHT):
