@@ -65,6 +65,22 @@ def hashtag(name):
     return "#" + re.sub(r"[^\w]", "", name)
 
 
+# x_intro がない記事の一言。語尾が毎回「〜だよ」にならないよう、記事名で決まった1つを使う。
+DEFAULT_INTROS = [
+    "{c}のおトクな情報だよ。",
+    "{c}の新しい情報が出ました！",
+    "{c}を使っている人は要チェック！",
+    "{c}の気になるニュースです。",
+    "{c}でうれしいお知らせがあるみたい。",
+    "{c}の最新情報、見逃さないでね！",
+]
+
+
+def default_intro(carrier, slug):
+    text = DEFAULT_INTROS[int(hashlib.md5(slug.encode()).hexdigest(), 16) % len(DEFAULT_INTROS)]
+    return text.format(c=carrier) if carrier else text.replace("{c}の", "").replace("{c}を", "SIMを").replace("{c}で", "")
+
+
 def compose(meta, slug, include_url=True, measure=weight, limit=MAX_WEIGHT):
     url = page_url(f"articles/{slug}")
     tags = " ".join(hashtag(t) for t in [meta.get("carrier", "")] + HASHTAGS if t)
@@ -73,7 +89,7 @@ def compose(meta, slug, include_url=True, measure=weight, limit=MAX_WEIGHT):
     head = f"【{carrier}】" if carrier and not title.startswith(carrier) else ""
     # 文頭に親しみのある一言（例：「楽天モバイルでiPadが2万円引きだよ。」）を付ける。
     # 記事の x_intro: に書く。なければキャリア名から作る。
-    intro = meta.get("x_intro", "").strip() or (f"{carrier}のおトクな情報だよ。" if carrier else "おトクな情報だよ。")
+    intro = meta.get("x_intro", "").strip() or default_intro(carrier, slug)
     head = f"{intro}\n{head}"
     # 広告リンクのある記事を紹介する投稿は、ステマ規制に合わせて先頭に【PR】を付ける
     if affiliate_for(carrier, meta):
