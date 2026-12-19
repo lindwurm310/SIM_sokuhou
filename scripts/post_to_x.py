@@ -20,6 +20,7 @@ import hashlib
 import hmac
 import json
 import os
+import random
 import re
 import secrets
 import sys
@@ -65,6 +66,15 @@ def hashtag(name):
     return "#" + re.sub(r"[^\w]", "", name)
 
 
+# x_intro がない記事の一言。editorial/x_intro_styles.json の fallback からランダムに選ぶ
+# （同じ記事なら何度作っても同じ文になるよう、記事名を種にする）。
+STYLES = json.loads((ROOT / "editorial" / "x_intro_styles.json").read_text(encoding="utf-8"))
+
+
+def default_intro(carrier, slug):
+    return random.Random(slug).choice(STYLES["fallback"]).format(c=carrier or "格安SIM")
+
+
 def compose(meta, slug, include_url=True, measure=weight, limit=MAX_WEIGHT):
     url = page_url(f"articles/{slug}")
     tags = " ".join(hashtag(t) for t in [meta.get("carrier", "")] + HASHTAGS if t)
@@ -73,7 +83,7 @@ def compose(meta, slug, include_url=True, measure=weight, limit=MAX_WEIGHT):
     head = f"【{carrier}】" if carrier and not title.startswith(carrier) else ""
     # 文頭に親しみのある一言（例：「楽天モバイルでiPadが2万円引きだよ。」）を付ける。
     # 記事の x_intro: に書く。なければキャリア名から作る。
-    intro = meta.get("x_intro", "").strip() or (f"{carrier}のおトクな情報だよ。" if carrier else "おトクな情報だよ。")
+    intro = meta.get("x_intro", "").strip() or default_intro(carrier, slug)
     head = f"{intro}\n{head}"
     # 広告リンクのある記事を紹介する投稿は、ステマ規制に合わせて先頭に【PR】を付ける
     if affiliate_for(carrier, meta):

@@ -20,7 +20,7 @@
   - **Bluesky（無料・自動）**：変数 `BLUESKY_HANDLE`（例：simtoku.bsky.social）とシークレット `BLUESKY_APP_PASSWORD`（Bluesky の設定で作るアプリパスワード）を登録し、変数 `BLUESKY_POST_ENABLED` を `true` にすると自動で投稿します。
   - **X（有料・自動）**：X API のキー4つをシークレット `X_API_KEY` / `X_API_SECRET` / `X_ACCESS_TOKEN` / `X_ACCESS_TOKEN_SECRET` に登録し、変数 `X_POST_ENABLED` を `true` にすると自動で投稿します（このとき Issue は作りません）。URL入りは1件0.20ドル、変数 `X_INCLUDE_URL` を `false` にするとURLなしで1件0.015ドルです。
 - 広告（アフィリエイト）：`affiliates.json` のキャリアごとの `url` にASPの広告リンクを入れると、そのキャリアの記事とキャリア別ページに「PR」付きの申し込みボタンと、タイトル下の「プロモーションが含まれます」表記が自動で出ます（`url` が空なら何も出ません）。`label` はボタンの文言、`pixel` はASPの計測用画像（A8.net の `<img src="…">` の URL）です。記事ごとに止めたいときは前付けに `affiliate: off`、別のリンクを使いたいときは `affiliate_url: https://…` を書きます。
-- X投稿の一言：前付けに `x_intro: 楽天モバイルでiPadが2万円引きになってるよ。` のように書くと、Xの投稿文の文頭に付きます（なければ「◯◯のおトクな情報だよ。」）。
+- X投稿の一言：前付けに `x_intro: 楽天モバイルでiPadが2万円引きになってるよ。` のように書くと、Xの投稿文の文頭に付きます（なければ `editorial/x_intro_styles.json` の既定文からランダムに選びます）。語尾が毎回「〜だよ」にならないよう、書く前に `python3 scripts/x_intro_style.py` で言い回しをランダムに選びます（`editorial/writing-guide.md` の「X投稿の一言の口調」）。
 - SIMトク速報のひとこと：前付けに `point:` を書くと、記事本文の下に編集部のコメント欄（どんな人に向いているか・注意点）が出ます。ニュースの要約だけにせず独自の視点を足すため（AdSense の「有用性の低いコンテンツ」対策）、新しい記事には必ず書きます。1〜2文で、記事に書いた事実から言えることだけを書きます。
 - 終了したキャンペーン：`end` を過ぎた記事には冒頭に「終了しました」と開催中まとめへの案内を出し、終了から90日（`build.py` の `ENDED_NOINDEX_DAYS`）を過ぎると noindex にしてサイトマップから外します（ページとリンクは残します）。
 - ガイド（はじめての方へ）：`guides/*.md`（前付けに title / description / order）から `/guide/<名前>` と一覧 `/guide/` を作り、ナビとフッターにリンクします。キャンペーンに左右されない解説記事を置きます。
