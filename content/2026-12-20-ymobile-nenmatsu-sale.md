@@ -14,6 +14,7 @@ end: 2027-01-12
 image: https://www.ymobile.jp/common_c/images/common/ogp.png
 image_credit: ワイモバイル公式サイト
 source: https://www.ymobile.jp/store/sp/special_sale/
+image_check: ng
 ---
 - **期間**：12月18日〜2027年1月12日14時59分
 - **対象**：ワイモバイルオンラインストアで、他社から乗り換えてシンプル3 M/Lを契約する人

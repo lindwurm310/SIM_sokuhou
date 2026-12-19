@@ -11,6 +11,7 @@ tags: ガジェット, 割引
 period: 2026年12月18日〜2027年1月12日
 end: 2027-01-12
 source: https://www.au.com/mobile/campaign/sale2026-2027/
+image_check: ng
 ---
 - **期間**：12月18日〜2027年1月12日
 - **対象**：au +1 collectionの対象商品を、期間中に対象の店舗やau Online Shopで買う人
