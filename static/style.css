@@ -279,6 +279,18 @@ table { border-collapse: collapse; width: 100%; min-width: 480px; font-size: 14p
 th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
 th { background: var(--lavender); }
 tbody tr:nth-child(even) { background: var(--row); }
+/* スマホでは表を画面幅に収める。4列以上は1行ずつのカードにして見出しを添える */
+@media (max-width: 600px) {
+  table { min-width: 0; }
+  th, td { padding: 8px 6px; overflow-wrap: break-word; }
+  .table-stack, .table-stack tbody, .table-stack tr { display: block; }
+  .table-stack thead { display: none; }
+  .table-stack tr { border: 1px solid var(--line); margin-bottom: 10px; padding: 6px 12px; }
+  .table-stack td { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 10px; border: 0; padding: 4px 0; }
+  .table-stack td::before { content: attr(data-label); color: var(--muted); font-size: 13px; }
+  .table-stack td:first-child { display: block; font-weight: 700; font-size: 15px; }
+  .table-stack td:first-child::before { content: none; }
+}
 .source { font-size: 13px; color: var(--muted); word-break: break-all; }
 .back { margin-top: 24px; }
 
