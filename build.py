@@ -163,6 +163,8 @@ def inline(text):
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"\[(.+?)\]\((https?://[^)\s]+)\)",
                   r'<a href="\2" target="_blank" rel="noopener">\1</a>', text)
+    # サイト内リンク（/articles/… など）は同じタブで開く
+    text = re.sub(r"\[([^\]]+)\]\((/(?!/)[^)\s]*)\)", r'<a href="\2">\1</a>', text)
     return text
 
 
@@ -211,9 +213,14 @@ def markdown_to_html(md):
                     rows.append(cells)
                 i += 1
             head = "".join(f"<th>{inline(c)}</th>" for c in rows[0])
-            body = "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>"
-                           for r in rows[1:])
-            out.append(f'<div class="table-wrap"><table><thead><tr>{head}</tr></thead>'
+            # 4列以上の表は、スマホでは1行ずつのカードにする（data-label は各値の見出し）
+            labels = [html.escape(re.sub(r"\*\*|\[(.+?)\]\(.+?\)", r"\1", c)) for c in rows[0]]
+            stack = len(rows[0]) >= 4
+            body = "".join("<tr>" + "".join(
+                f'<td data-label="{labels[n]}"><span>{inline(c)}</span></td>' if stack and n < len(labels)
+                else f"<td>{inline(c)}</td>" for n, c in enumerate(r)) + "</tr>" for r in rows[1:])
+            cls = ' class="table-stack"' if stack else ""
+            out.append(f'<div class="table-wrap"><table{cls}><thead><tr>{head}</tr></thead>'
                        f"<tbody>{body}</tbody></table></div>")
             continue
         else:
@@ -424,7 +431,7 @@ def page(title, main, description=SITE_DESC, sidebar="", path="", image="", head
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(description)}">
 <link rel="canonical" href="{page_url(path)}">
-{'<meta name="robots" content="noindex">' if noindex else ""}
+<meta name="robots" content="{'noindex' if noindex else 'max-image-preview:large'}">
 <meta property="og:site_name" content="{SITE_NAME}">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(description)}">
