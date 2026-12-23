@@ -1,5 +1,5 @@
 // Cloudflare Workers 用の設定。name は Cloudflare 側の Worker 名と一致させる。
-// 静的ページ（docs/）はそのまま配信し、/api/* だけ src/worker.js を通してアクセス数を数える。
+// 全リクエストを src/worker.js が受け、www・workers.dev は simsoku.com へ 301 転送、/api/* でアクセス数を数え、それ以外は docs/ をそのまま配信する。
 {
   "name": "sim-sokuhou",
   "main": "src/worker.js",
@@ -8,7 +8,7 @@
     "directory": "./docs",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": true
   },
   "durable_objects": {
     "bindings": [{ "name": "COUNTER", "class_name": "Counter" }]

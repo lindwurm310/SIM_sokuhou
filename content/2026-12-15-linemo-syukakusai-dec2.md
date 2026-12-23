@@ -44,6 +44,6 @@ image_size: 1200x630
 
 乗り換えでベストプランVを1年使う場合、基本料は2970円×10カ月＝**2万9700円**。PayPayポイント1万2000円相当を差し引くと、**1年で1万7700円相当**（月あたり約1475円）です。通話料・オプション料は含みません。
 
-（12月15日時点の情報です。LINEMOの公式ページは読み込めなかったため、条件はケータイ Watchの記事で確認しました）
+（12月15日時点の情報です。申し込み前に公式ページで最新の条件を確かめてください）
 
 情報元：[LINEMO 大週穫祭キャンペーンページ](https://www.linemo.jp/campaign/syukakusai/202612/1214/)、[LINEMO ニュースリリース](https://www.linemo.jp/info/press/2026/26121401.html)、[ケータイ Watch](https://k-tai.watch.impress.co.jp/docs/news/2164483.html)

@@ -1,7 +1,10 @@
-// 静的ページは assets がそのまま返し、/api/* だけこの Worker が受け持つ（wrangler.jsonc の run_worker_first）。
+// すべてのリクエストをまずこの Worker が受け（wrangler.jsonc の run_worker_first: true）、
+// www 付き・旧URL（workers.dev）なら正式なホスト simsoku.com へ 301 で転送する（検索エンジンに重複ページと見られないため）。
+// 静的ページは assets がそのまま返し、/api/* だけこの Worker が処理する。
 // 記事ごとの累計閲覧数は SQLite の Durable Object（無料プランで使える）1つにまとめて持つ。
 import { DurableObject } from "cloudflare:workers";
 
+const CANONICAL_HOST = "simsoku.com";
 const SLUG = /^[0-9a-z-]{1,120}$/;
 const RANKING_TTL = 300; // ランキングは5分キャッシュして Durable Object への問い合わせを減らす
 
@@ -30,6 +33,13 @@ function json(data, headers = {}) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.hostname !== CANONICAL_HOST && (url.hostname === `www.${CANONICAL_HOST}` || url.hostname.endsWith(".workers.dev"))) {
+      url.hostname = CANONICAL_HOST;
+      url.protocol = "https:";
+      url.port = "";
+      return Response.redirect(url.toString(), 301);
+    }
+    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     const counter = env.COUNTER.get(env.COUNTER.idFromName("views"));
 
     if (url.pathname === "/api/hit" && request.method === "POST") {

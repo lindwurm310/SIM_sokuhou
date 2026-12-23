@@ -22,7 +22,8 @@
 - 広告（アフィリエイト）：`affiliates.json` のキャリアごとの `url` にASPの広告リンクを入れると、そのキャリアの記事とキャリア別ページに「PR」付きの申し込みボタンと、タイトル下の「プロモーションが含まれます」表記が自動で出ます（`url` が空なら何も出ません）。`label` はボタンの文言、`pixel` はASPの計測用画像（A8.net の `<img src="…">` の URL）です。記事ごとに止めたいときは前付けに `affiliate: off`、別のリンクを使いたいときは `affiliate_url: https://…` を書きます。
 - X投稿の一言：前付けに `x_intro: 楽天モバイルでiPadが2万円引きになってるよ。` のように書くと、Xの投稿文の文頭に付きます（なければ `editorial/x_intro_styles.json` の既定文からランダムに選びます）。語尾が毎回「〜だよ」にならないよう、書く前に `python3 scripts/x_intro_style.py` で言い回しをランダムに選びます（`editorial/writing-guide.md` の「X投稿の一言の口調」）。
 - SIMトク速報のひとこと：前付けに `point:` を書くと、記事本文の下に編集部のコメント欄（どんな人に向いているか・注意点）が出ます。ニュースの要約だけにせず独自の視点を足すため（AdSense の「有用性の低いコンテンツ」対策）、新しい記事には必ず書きます。1〜2文で、記事に書いた事実から言えることだけを書きます。
-- 終了したキャンペーン：`end` を過ぎた記事には冒頭に「終了しました」と開催中まとめへの案内を出し、終了から90日（`build.py` の `ENDED_NOINDEX_DAYS`）を過ぎると noindex にしてサイトマップから外します（ページとリンクは残します）。
+- 終了したキャンペーン：`end` を過ぎた記事には冒頭に「終了しました」と開催中まとめへの案内を出し、終了から30日（`build.py` の `ENDED_NOINDEX_DAYS`）を過ぎると noindex にしてサイトマップから外します（ページとリンクは残します）。終了日（`end`）がないニュース記事は公開から45日（`NEWS_NOINDEX_DAYS`）で同じように外します。体験記・解説など残したい記事は前付けに `index: yes`、すぐ外したい記事は `index: no` を書きます。
+- www.simsoku.com と旧URL（workers.dev）は `src/worker.js` が simsoku.com へ 301 で転送します（`wrangler.jsonc` の `run_worker_first: true` で全リクエストを Worker が先に受けます）。
 - ガイド（はじめての方へ）：`guides/*.md`（前付けに title / description / order）から `/guide/<名前>` と一覧 `/guide/` を作り、ナビとフッターにリンクします。キャンペーンに左右されない解説記事を置きます。
 - キャリア別・カテゴリページの冒頭の紹介文は `build.py` の `CARRIER_INFO` / `CATEGORY_INTRO` に書きます。新しいキャリアやサービスの記事を書いたら、`CARRIER_SLUGS`・`CARRIER_COLORS` とあわせて追加します。
 - 固定ページ（運営者情報・プライバシーポリシー・広告掲載について・お問い合わせ）は `pages/*.md` から生成し、フッターにリンクします。
