@@ -38,6 +38,6 @@ source: https://k-tai.watch.impress.co.jp/docs/news/2164457.html
 - 在庫がなくなると期間中でも終了します
 - Cellularモデルで単体通信するには、別途Watch用の通信サービス（番号共有など）の契約と月額料金が必要です
 
-（12月15日時点の情報です。ソフトバンクの公式キャンペーンページは前回分の内容しか読み込めなかったため、価格と期間はケータイ Watchの記事で確認しました）
+（12月15日時点の情報です。申し込み前に公式ページで最新の条件を確かめてください）
 
 情報元：[ソフトバンク「オンラインショップ割 for Watch」](https://www.softbank.jp/mobile/campaigns/list/online-shop-wari-for-watch/)、[ケータイ Watch](https://k-tai.watch.impress.co.jp/docs/news/2164457.html)

@@ -99,7 +99,22 @@ CATEGORY_INTRO = {
     "security": "SIMスワップ詐欺や通信障害、個人情報の漏えいなど、スマホの利用者が知っておきたい注意情報の記事です。",
 }
 # 終了してからこの日数を過ぎた記事は検索結果に出さない（noindex）。ページは残してリンクも生かす
-ENDED_NOINDEX_DAYS = 90
+ENDED_NOINDEX_DAYS = 30
+# 終了日（end）がないニュース記事（障害・発売・料金改定など）は、公開からこの日数を過ぎたら検索結果に出さない。
+# 時間がたつと価値が下がる短いニュースで、サイト全体の評価を下げないため。前付け index: yes で残せる（体験記・解説など）。
+NEWS_NOINDEX_DAYS = 45
+
+
+def is_noindex(a):
+    """記事を検索結果から外すか。前付け index: no / yes が最優先。"""
+    flag = (a.get("index") or "").strip().lower()
+    if flag in ("no", "false", "off"):
+        return True
+    if flag in ("yes", "true", "on"):
+        return False
+    if a.get("end"):
+        return (today() - date.fromisoformat(a["end"])).days > ENDED_NOINDEX_DAYS
+    return (today() - date.fromisoformat(a["date"])).days > NEWS_NOINDEX_DAYS
 
 # サイドバーのカテゴリ。記事の tags のどれかが含まれていればそのカテゴリに入る。
 CATEGORIES = [
@@ -727,7 +742,7 @@ def main():
         card, cw, ch = card_image(a)
         p = page(f"{seo_title(a)} | {SITE_NAME}", main_html, a["lead"], sidebar("../"),
                  path=f"articles/{a['slug']}.html", image=card, head=json_ld(article_ld, crumb_ld),
-                 image_size=(cw, ch), noindex=ended_days > ENDED_NOINDEX_DAYS)
+                 image_size=(cw, ch), noindex=is_noindex(a))
         (OUT / "articles" / f"{a['slug']}.html").write_text(render(p, "../", nav("../")), encoding="utf-8")
 
     for path in sorted(PAGES.glob("*.md")):
@@ -922,9 +937,8 @@ def main():
     urls += [f"category/{slug}.html" for slug, _, tags in CATEGORIES if in_category(tags)]
     urls += [f"{path.stem}.html" for path in sorted(PAGES.glob("*.md"))]
     urls += ["guide/index.html"] + [f"guide/{g['slug']}.html" for g in guides]
-    urls = [u for u in urls if not (u.startswith("articles/") and next(
-        (a for a in articles if f"articles/{a['slug']}.html" == u and a.get("end")
-         and (today() - date.fromisoformat(a["end"])).days > ENDED_NOINDEX_DAYS), None))]
+    hidden = {f"articles/{a['slug']}.html" for a in articles if is_noindex(a)}
+    urls = [u for u in urls if u not in hidden]
     latest = {f"articles/{a['slug']}.html": a.get("updated") or a["date"] for a in articles}
     latest[MATOME_PATH] = now.isoformat()
     latest[MNP_PATH] = MNP_TOP5["updated"]
