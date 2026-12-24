@@ -7,7 +7,6 @@
     "name": "UQ mobileへの乗り換え（MNP）で中古スマホ割引",
     "summary": "UQ mobile代理店のゲオモバイルでは、他社からUQ mobileへ乗り換えると中古スマホが2万7500円引き。販売中の全機種を中古ショップの相場と比べると、ほとんどが2万〜3万円、Pixel 10やGalaxy S25 Ultraは約5万円安く買えます。",
     "points": [
-      "iPhone 14（B・128GB）が1万4300円、Pixel 10（未使用）が4万9500円（衝撃割引セール、12月9日まで）",
       "iPhone SE（第3世代）・Galaxy A25 5G・AQUOS wish5などは1円",
       "Web申し込み限定。コミコミプランバリューかトクトクプラン2＋増量オプションⅡが条件",
       "中古端末の割引は1人1回まで。箱・付属品なし、バッテリー状態は選べない"
@@ -25,7 +24,7 @@
       "benefit": "月額基本料が3カ月半額",
       "type": "SIMのみ",
       "plan": "ギガプラン15ギガ（音声SIM）",
-      "monthly": "800円×3カ月 → 以降1,600円",
+      "monthly": "800円（3カ月）→ 4カ月目から1,600円",
       "cost_year": 16800,
       "summary": "ギガプランを新しく申し込むと月額基本料が最大3カ月半額。15ギガなら3カ月間5GB増量で20GBになり、月800円で使えます。乗り換えでも新規でも使え、過去の利用歴による対象外の条件はありません。",
       "points": [
@@ -39,7 +38,11 @@
       "source": "https://www.iijmio.jp/campaign/mio.html?cptype=simcp",
       "article": "2026-11-05-iijmio-gigaplan-half",
       "image": "https://www.iijmio.jp/image/icon-og01.png",
-      "image_credit": "IIJmio公式サイト"
+      "image_credit": "IIJmio公式サイト",
+      "fee": 4283,
+      "fee_text": "4,283円（初期費用3,850円＋SIMカード代433円）",
+      "data": "15GB",
+      "monthly_short": "月800円→4カ月目から1,600円"
     },
     {
       "carrier": "QTモバイル",
@@ -47,7 +50,7 @@
       "benefit": "20GBが6カ月 月1,100円",
       "type": "SIMのみ",
       "plan": "データ＋通話 20GB",
-      "monthly": "1,100円×6カ月 → 以降2,200円",
+      "monthly": "1,100円（6カ月）→ 7カ月目から2,200円",
       "cost_year": 19800,
       "summary": "新規または他社からの乗り換えで「データ＋通話」の20GBを契約すると、利用開始月から6カ月間、月額が1,100円になります。ドコモ・au・ソフトバンクのどの回線でも同じ料金で、同時に申し込む10分かけ放題も最大6カ月無料です。",
       "points": [
@@ -62,7 +65,11 @@
       "source": "https://www.qtmobile.jp/campaign/official/",
       "article": "2026-12-03-qtmobile-10th-anniversary",
       "image": "https://www.qtmobile.jp/img/common/ogp.png",
-      "image_credit": "QTモバイル公式サイト"
+      "image_credit": "QTモバイル公式サイト",
+      "fee": 3850,
+      "fee_text": "3,850円（事務手数料3,300円＋SIM発行料550円）",
+      "data": "20GB",
+      "monthly_short": "月1,100円→7カ月目から2,200円"
     },
     {
       "carrier": "ワイモバイル",
@@ -70,7 +77,7 @@
       "benefit": "30GBが1年間 毎月1,100円引き",
       "type": "SIMのみ・端末セットどちらも",
       "plan": "シンプル3 M（30GB）",
-      "monthly": "3,278円×12カ月 → 以降4,378円",
+      "monthly": "3,278円（12カ月）→ 2年目から4,378円",
       "cost_year": 39336,
       "summary": "シンプル3 M/Lに入ると、申し込みの翌月から12カ月間、基本料が毎月1,100円引き。家族割やネットのセットがない一人暮らしでも使えます。PayPayカード ゴールドで払うと月2,508円まで下がります。",
       "points": [
@@ -84,7 +91,13 @@
       "source": "https://www.ymobile.jp/cp/cho-otokuwari/",
       "article": "",
       "image": "https://www.ymobile.jp/common_c/images/common/ogp.png",
-      "image_credit": "ワイモバイル公式サイト"
+      "image_credit": "ワイモバイル公式サイト",
+      "fee": 0,
+      "fee_text": "0円（2027年1月12日までにオンラインで申し込んだ場合。ふだんは3,850円）",
+      "data": "30GB",
+      "monthly_short": "月3,278円",
+      "fee_end": "2027-01-12",
+      "fee_normal": 3850
     },
     {
       "carrier": "UQ mobile",
@@ -107,22 +120,24 @@
       "source": "https://shop.uqmobile.jp/shop/administration_fee/",
       "article": "",
       "image": "https://www.uqwimax.jp/common2/images/ogp.png",
-      "image_credit": "UQ mobile公式サイト"
+      "image_credit": "UQ mobile公式サイト",
+      "fee": 0,
+      "fee_text": "0円（申し込みでクーポン「3MP155」を入れた場合。ふだんは3,850円）",
+      "data": "35GB＋10分通話",
+      "monthly_short": "月3,828円"
     },
     {
       "carrier": "ワイモバイル",
       "name": "iPhone 16e 他社からのりかえ価格",
-      "benefit": "iPhone 16eが2年で総額24円",
+      "benefit": "iPhone 16eの本体が2年で24円（2年後に返す場合）",
       "type": "端末セット",
       "plan": "他社からのりかえ＋48回払い（25カ月目に返却）",
-      "monthly": "端末代 1〜24回目 1円/月",
+      "monthly": "スマホ代 月1円（1〜24回目）＋通信料 月3,278円〜",
       "cost_year": 0,
-      "summary": "他社からのりかえでiPhone 16eを48回払いで買い、25カ月目に返却すると、2年間の支払いは総額24円。上の「超！おトク割」と組み合わせれば、iPhoneを新しくしつつ30GBを月3,278円で使えます。",
+      "summary": "スマホ代の24円は「2年後に返す」ときの金額です。通信料は別に毎月かかります。他社からの乗り換えで48回払いを選び、25カ月目に返すのが条件です。",
       "points": [
         "他社からののりかえが対象（ソフトバンク・LINEMOからは対象外）",
-        "25カ月目に特典を申し込み、翌月末までに端末を返却・査定完了",
-        "査定基準を満たさない場合は別途22,000円",
-        "返却しない場合の現金販売価格は102,528円"
+        "25カ月目に特典を申し込み、翌月末までに端末を返却・査定完了"
       ],
       "for": "月額を抑えながらiPhoneを新しくしたい人",
       "end": "",
@@ -130,7 +145,11 @@
       "source": "https://www.ymobile.jp/lineup/iphone/iphone16e/?contract=mnp",
       "article": "",
       "image": "https://www.ymobile.jp/iphone/images/ogp_16e.png?20250221",
-      "image_credit": "ワイモバイル公式サイト"
+      "image_credit": "ワイモバイル公式サイト",
+      "extra": {
+        "2年後に返す場合": "本体は合計24円。査定の基準を満たさないと、別に22,000円かかります",
+        "返さない場合": "本体は102,528円（一括で買うときの値段）"
+      }
     }
   ]
 }
