@@ -59,7 +59,7 @@ JST = timezone(timedelta(hours=9))
 
 # キャリアごとの広告（アフィリエイト）リンク。url が空のキャリアには広告を出さない。
 AFFILIATES = json.loads((ROOT / "affiliates.json").read_text(encoding="utf-8"))
-PR_NOTE = '<p class="pr-note">{}にはプロモーションが含まれます</p>'
+PR_NOTE = '<p class="pr-note"><b>広告について</b>　{}にはプロモーション（広告リンク）が含まれます</p>'
 # A8.net のリンクマネージャー（提携中の広告主の公式サイトへのリンクを自動で広告リンクに置き換える）。
 # 空にすると読み込まない。有効な間は、どの記事のリンクも広告になりうるので全記事に PR 表記を出す。
 A8_LINKMGR_ID = "byVfdFBbOCiMYslBWooB"
@@ -158,6 +158,15 @@ def parse_front_matter(text):
     return meta, body.strip()
 
 
+YEN = re.compile(r"(?<![0-9A-Za-z/.,])((?:月|約|最大)?[0-9][0-9,万.]*円(?:相当|引き|〜)?)")
+
+
+def keep_yen(fragment):
+    """金額（2万1600円など）が行の途中で割れないようにする。タグの中（リンク先など）には触らない。"""
+    return "".join(x if x.startswith("<") else YEN.sub(r'<span class="yen">\1</span>', x)
+                   for x in re.split(r"(<[^>]+>)", fragment))
+
+
 def inline(text):
     text = html.escape(text, quote=False)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
@@ -227,7 +236,7 @@ def markdown_to_html(md):
             para.append(line)
         i += 1
     flush()
-    return "\n".join(out)
+    return keep_yen("\n".join(out))
 
 
 def eyecatch_path(article):
@@ -243,7 +252,9 @@ def thumb(article, extra=""):
     bg, fg = CARRIER_COLORS.get(article["carrier"], DEFAULT_COLOR)
     label = html.escape(article.get("thumb", article["carrier"]))
     carrier = html.escape(article["carrier"])
-    eye = eyecatch_path(article)
+    small = "thumb-mini" in extra or "thumb-tile" in extra
+    # 小さい枠では自動アイキャッチの文字が読めないので、会社名だけの色札を見せる
+    eye = "" if small else eyecatch_path(article)
     eye_src = "{root}" + eye if eye else ""
     img = ""
     if article.get("image"):
@@ -281,6 +292,47 @@ def cta_box(aff):
             f'{html.escape(aff["label"])}</a>{pixel}</div>')
 
 
+# 記事のタグを、はじめての人にも通じる言い方で見せる（タグそのものは変えない）
+TAG_LABELS = {"MNP": "乗り換え", "端末割引": "スマホ割引", "SIMのみ": "SIMだけ", "返却プログラム": "返却が条件",
+              "一括1円": "本体1円", "事務手数料無料": "手数料0円"}
+# このタグがある記事をキャンペーンとして扱い、ないものはお知らせ（障害・料金改定など）として一覧を分ける
+DEAL_TAGS = {"MNP", "端末割引", "ポイント還元", "SIMのみ", "返却プログラム", "割引", "一括1円", "事務手数料無料",
+             "残高還元", "キャッシュバック"}
+# 記事に出てきた言葉だけを「ことばの説明」に並べる（探す語, 見出し, 説明）
+GLOSSARY = [
+    (r"MNP|乗り換え", "乗り換え（MNP）", "いまの電話番号のまま、携帯会社を変えること。"),
+    (r"一括1円", "一括1円", "スマホ本体を1円で買い切ること。返す必要はなく、毎月の通信料金は別にかかります。"),
+    (r"事務手数料", "事務手数料", "契約のときに1回だけ払うお金。ふつう3,850円ほど。"),
+    (r"シンプル3", "シンプル3 S・M・L", "ワイモバイルの料金プラン。Mは30GBで月4,378円（割引なし）。"),
+    (r"認定中古", "認定中古", "携帯会社が動作を点検した中古のスマホ。"),
+    (r"eSIM", "eSIM", "カードを入れ替えず、スマホの中に契約情報を書き込む方式。"),
+    (r"格安SIM", "格安SIM", "大手の回線を借りて、安く提供している携帯サービス。"),
+    (r"返却", "返却プログラム", "スマホを2年ほどで返すと、残りの分割払いがなくなる買い方。"),
+]
+
+
+def glossary_html(text, limit=6):
+    """本文に出てくる言葉だけの、短い説明の表。"""
+    rows = "".join(f"<div><dt>{name}</dt><dd>{desc}</dd></div>"
+                   for pat, name, desc in [g for g in GLOSSARY if re.search(g[0], text)][:limit])
+    return f'<section class="words"><h2>ことばの意味</h2><dl>{rows}</dl></section>' if rows else ""
+
+
+def tag_list(article, limit=None):
+    return "".join(f'<span class="tag">{html.escape(TAG_LABELS.get(t, t))}</span>'
+                   for t in [t for t in article["tags"] if t][:limit])
+
+
+def day_label(iso):
+    """2027-01-12 → 2027年1月12日（火）"""
+    d = date.fromisoformat(iso)
+    return f"{d.year}年{d.month}月{d.day}日（{'月火水木金土日'[d.weekday()]}）"
+
+
+# ナビに最初から並べる会社の数（残りは「ほかの会社」を開くと出る）
+NAV_CARRIERS = 9
+
+
 def deadline_badge(article):
     end = article.get("end")
     if not end:
@@ -290,10 +342,9 @@ def deadline_badge(article):
     except ValueError:
         return ""
     if days < 0:
-        return '<span class="badge badge-ended">終了</span>'
-    if days <= 7:
-        return f'<span class="badge badge-soon">あと{days}日</span>'
-    return f'<span class="badge">〜{end[5:].replace("-", "/")}</span>'
+        return '<span class="badge badge-ended">終了しました</span>'
+    note = "（今日）" if days == 0 else ""
+    return f'<span class="badge">{day_label(end)}まで{note}</span>'
 
 
 # SNS で共有したときのカード画像（scripts/make_ogp.py が static/ogp/ に作る 1200×630 の PNG）
@@ -409,15 +460,29 @@ def mnp_banner(path):
     top = items[0]
     pick = MNP_TOP5.get("pick")
     upd = MNP_TOP5["updated"]
+    row = '<span class="mnp-hero-row"><span class="mnp-hero-who">{}</span><strong>{}</strong><span class="mnp-hero-what">{}</span></span>'
     return (f'<div class="mnp-hero"><div class="wrap"><a class="mnp-hero-link" href="{{root}}{MNP_PATH}">'
-            f'<span class="mnp-hero-kicker">毎日更新</span>'
-            f'<span class="mnp-hero-title">今MNPするなら？</span>'
-            f'<span class="mnp-hero-sub"><strong class="mnp-hero-mark">何度でも使えるキャンペーンだけ！</strong>維持費と還元のバランスで選んだ乗り換えおすすめTOP5</span>'
-            f'<span class="mnp-hero-top">いま1位：{html.escape(top["carrier"])}「{html.escape(top["benefit"])}」'
-            f'<span class="mnp-hero-date">{int(upd[5:7])}/{int(upd[8:10])}更新</span></span>'
-            + (f'<span class="mnp-hero-pick">管理人のいまイチオシ：<strong>{html.escape(pick["carrier"])}</strong>'
-               f'「{html.escape(pick["headline"])}」</span>' if pick else "")
-            + f'<span class="mnp-hero-cta">TOP5を見る →</span></a></div></div>')
+            f'<span class="mnp-hero-title">今MNPするなら？<small>MNP＝いまの電話番号のまま、携帯会社を変えること</small></span>'
+            f'<span class="mnp-hero-rows">'
+            + row.format("いまのスマホのまま、毎月を安く", html.escape(top["carrier"]),
+                         f'いちばん安い。最初の1年で合計<span class="yen">{first_year(top):,}円</span>')
+            + (row.format("スマホ本体も安く買いたい", html.escape(pick["carrier"]),
+                          f'管理人のイチオシ。{html.escape(pick["headline"])}') if pick else "")
+            + f'</span><span class="mnp-hero-cta">乗り換えTOP5を見る</span>'
+            f'<span class="mnp-hero-date">毎朝見直し。順位が最後に変わった日は{int(upd[5:7])}月{int(upd[8:10])}日</span>'
+            f'</a></div></div>')
+
+
+def fee_of(item):
+    """契約の手数料（金額, 説明）。手数料無料に期限（fee_end）があり、それを過ぎたら通常の額（fee_normal）に戻す。"""
+    if item.get("fee_end") and date.fromisoformat(item["fee_end"]) < today():
+        return item["fee_normal"], f'{item["fee_normal"]:,}円'
+    return item.get("fee", 0), item.get("fee_text", "")
+
+
+def first_year(item):
+    """最初の1年に払う合計。割引後の料金12カ月分＋契約時の手数料。"""
+    return item["cost_year"] + fee_of(item)[0]
 
 
 def page(title, main, description=SITE_DESC, sidebar="", path="", image="", head="", image_size=("1200", "630"),
@@ -468,7 +533,7 @@ def page(title, main, description=SITE_DESC, sidebar="", path="", image="", head
       </svg>
       <span class="logo-text"><span class="logo-sim">SIM</span><span class="logo-toku">トク</span><span class="logo-news">速報</span></span>
     </a>
-    <p class="tagline">{html.escape(SITE_DESC)}</p>
+    <p class="tagline">携帯会社のキャンペーンを毎日チェック</p>
     <button class="theme-toggle" type="button" aria-label="ダークモード切り替え" onclick="toggleTheme()">
       <span class="icon-dark">🌙 ダーク</span><span class="icon-light">☀️ ライト</span>
     </button>
@@ -564,41 +629,57 @@ def main():
         # current: "all"（トップ）か、キャリア名（キャリア別ページ・記事ページ）。該当するリンクを色付きにする
         def cur(key):
             return ' class="is-current" aria-current="page"' if key == current else ""
-        links = [f'<a href="{root}index.html"{cur("all")}>すべて</a>',
-                 f'<a href="{root}{MNP_PATH}"{cur("mnp")}>今MNPするなら？</a>',
-                 f'<a href="{root}{MATOME_PATH}"{cur("matome")}>開催中まとめ</a>',
-                 f'<a href="{root}guide/index.html"{cur("guide")}>はじめての方へ</a>']
-        links += [f'<a href="{root}carrier/{slug_of[c]}.html"{cur(c)}>{html.escape(c)}</a>' for c in carriers]
-        return "".join(links)
+        links = [f'<a href="{root}index.html"{cur("all")}>新着</a>',
+                 f'<a href="{root}{MNP_PATH}"{cur("mnp")}>乗り換えTOP5</a>',
+                 f'<a href="{root}{MATOME_PATH}"{cur("matome")}>開催中の一覧</a>',
+                 f'<a href="{root}guide/index.html"{cur("guide")}>はじめての方</a>']
+        chips = [f'<a href="{root}carrier/{slug_of[c]}.html"{cur(c)}>{html.escape(c)}</a>' for c in carriers]
+        main_nav = f'<div class="nav-main">{"".join(links)}</div>'
+        if current == "all":  # トップだけ主な会社を開いて見せ、ほかのページは本文がすぐ見えるようにたたむ
+            return (f'{main_nav}<div class="nav-carriers"><b>携帯会社から探す</b>{"".join(chips[:NAV_CARRIERS])}</div>'
+                    f'<details class="nav-carriers"><summary>ほかの会社</summary><div>{"".join(chips[NAV_CARRIERS:])}</div></details>')
+        return (f'{main_nav}<details class="nav-carriers"><summary>携帯会社から探す（ドコモ・au・ワイモバイルなど）</summary>'
+                f'<div>{"".join(chips)}</div></details>')
 
     def card(a, root):
-        tags = "".join(f'<span class="tag">{html.escape(t)}</span>' for t in a["tags"])
-        return f"""<article class="card">
+        return f"""<article class="card" data-tags="{html.escape(' '.join(a['tags']))}" data-end="{a.get('end', '') or '9999'}" data-date="{a['date']}">
   <a class="card-link" href="{root}articles/{a['slug']}.html">
-    {thumb(a)}
+    {thumb(a, "thumb-tile")}
     <div class="card-body">
       <h2 class="card-title">{html.escape(a['title'])}</h2>
-      <p class="card-meta"><time>{a['date'].replace('-', '/')} {a.get('time', '')}</time>{deadline_badge(a)}</p>
       <p class="card-lead">{html.escape(a['lead'])}</p>
-      <p class="card-tags">{tags}</p>
+      <p class="card-meta">{deadline_badge(a) or "<span class=badge>終わる日の発表なし</span>"}</p>
+      <p class="card-tags">{tag_list(a, 3)}</p>
     </div>
   </a>
 </article>"""
 
-    def list_main(items, heading, root, intro=""):
-        groups, out = {}, [f'<h1 class="list-heading">{heading}</h1>', intro]
-        for a in items:
-            groups.setdefault(a["date"], []).append(a)
-        for d, group in groups.items():
-            y, m, dd = d.split("-")
-            out.append(f'<h2 class="date-heading">{int(y)}年{int(m)}月{int(dd)}日の記事</h2>')
-            out += [card(a, root) for a in group]
+    def plain_list(items, root):
+        rows = "".join(f'<li><a href="{root}articles/{a["slug"]}.html">{html.escape(a["title"])}</a>'
+                       f'<span>{int(a["date"][:4])}年{int(a["date"][5:7])}月{int(a["date"][8:10])}日</span></li>' for a in items)
+        return f'<ul class="plain-list">{rows}</ul>'
+
+    def list_main(items, heading, root, intro="", limit=8):
+        """使えるキャンペーン → お知らせ → 終わったもの、の順に分けて並べる。"""
+        live = [a for a in items if is_open(a) and DEAL_TAGS & set(a["tags"])]
+        news = [a for a in items if is_open(a) and not DEAL_TAGS & set(a["tags"])]
+        past = [a for a in items if not is_open(a)]
+        out = [f'<h1 class="list-heading">{heading}</h1>', intro]
+        out.append('<div class="cards">' + "\n".join(card(a, root) for a in live) + '</div>')
+        if len(live) > limit:
+            out.append(f'<button class="show-more" type="button">残りの{len(live) - limit}件も見る</button>')
+        if news:
+            out.append(f'<section class="list-sub"><h2>料金改定・障害などのお知らせ</h2>{plain_list(news[:6], root)}</section>')
+            past = sorted(past + news[6:], key=items.index)
+        if past:
+            out.append(f'<details class="more"><summary>終わったキャンペーンと過去の記事 {len(past)}件</summary>'
+                       f'{plain_list(past, root)}</details>')
         return "\n".join(out)
 
     def in_category(tags):
         return [a for a in articles if tags & set(a["tags"])]
 
-    def related(a, limit=4):
+    def related(a, limit=3):
         """同じキャリアの記事と、タグが重なる他社の記事。開催中のものを優先する。"""
         others = [b for b in articles if b["slug"] != a["slug"]]
         same = sorted((b for b in others if b["carrier"] == a["carrier"]),
@@ -625,11 +706,11 @@ def main():
         if same:
             out.append(f'<section class="related"><h2>{html.escape(a["carrier"])}のほかの記事</h2>{mini_list(same, "../")}'
                        f'<p class="related-more"><a href="../carrier/{slug_of[a["carrier"]]}.html">'
-                       f'{html.escape(a["carrier"])}の記事をすべて見る →</a></p></section>')
+                       f'{html.escape(a["carrier"])}の記事をすべて見る</a></p></section>')
         if near:
             out.append(f'<section class="related"><h2>あわせて読みたい</h2>{mini_list(near, "../")}</section>')
         out.append(f'<p class="related-more related-matome"><a href="../{MATOME_PATH}">'
-                   f'いま開催中のキャンペーンまとめを見る →</a></p>')
+                   f'いま開催中のキャンペーンまとめを見る</a></p>')
         return "\n".join(out)
 
     handle = X_URL.rstrip("/").rsplit("/", 1)[-1]
@@ -647,39 +728,41 @@ def main():
     recommend_box = ('<section class="side-box side-sky" id="side-recommend"><h2>あなたへのおすすめ</h2>'
                      '<p class="side-note"></p><ul class="side-picks"><li class="side-empty">読み込み中…</li></ul></section>')
 
-    def sidebar(root):
+    def sidebar(root, home=False):
         soon = [a for a in articles if a.get("end") and 0 <= (date.fromisoformat(a["end"]) - today()).days <= 14]
         soon.sort(key=lambda a: a["end"])
         items = "".join(
             f'<li class="side-item"><a href="{root}articles/{a["slug"]}.html">{thumb(a, "thumb-mini")}'
             f'<span class="side-text">{html.escape(a["title"])}'
-            f'<span class="side-date">{a["end"][5:].replace("-", "/")}まで</span></span></a></li>' for a in soon
+            f'<span class="side-date">{day_label(a["end"])[5:]}まで</span></span></a></li>' for a in soon[:5]
         ) or "<li>2週間以内に終わるキャンペーンはありません</li>"
         cs = "".join(f'<li><a href="{root}carrier/{slug_of[c]}.html">{html.escape(c)}</a></li>' for c in carriers)
         cats = "".join(
             f'<li><a href="{root}category/{slug}.html">{html.escape(name)}'
             f'<span class="count">{len(in_category(tags))}</span></a></li>'
             for slug, name, tags in CATEGORIES if in_category(tags))
-        return (f'<section class="side-box side-pink"><h2>まもなく終了</h2><ul>{items}</ul></section>'
-                + recommend_box + x_box + ranking_box +
+        repeat = "" if home else (f'<section class="side-box side-pink"><h2>終了日が近いもの</h2><ul>{items}</ul><p class="related-more"><a href="{root}{MATOME_PATH}">開催中の一覧を見る</a></p></section>'
+                + recommend_box)
+        return (repeat + ranking_box +
                 f'<section class="side-box side-lavender"><h2>カテゴリ</h2><ul class="side-categories">{cats}</ul></section>'
-                f'<section class="side-box side-mint"><h2>キャリア・サービス別</h2><ul class="side-carriers">{cs}</ul></section>')
+                f'<section class="side-box side-mint"><h2>キャリア・サービス別</h2><ul class="side-carriers">{cs}</ul></section>'
+                + x_box)
 
     site_ld = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "url": SITE_URL,
                "description": SITE_DESC, "inLanguage": "ja", "publisher": PUBLISHER}
     open_count = sum(is_open(a) for a in articles)
+    live_count = sum(is_open(a) and bool(DEAL_TAGS & set(a["tags"])) for a in articles)
+    picks = [("", "すべて"), ("iPhone", "iPhoneを安く"), ("Android", "Androidを安く"), ("SIMのみ", "スマホはそのまま、料金を安く"),
+             ("ポイント還元", "ポイントをもらう")]
     home_intro = (
-        '<section class="site-intro"><p><strong>SIMトク速報</strong>は、ドコモ・au・ソフトバンク・楽天モバイルと、'
-        'そのサブブランド・オンライン専用プラン・格安SIMのキャンペーンを毎日チェックして、'
-        '対象になる人・受け取り方・終了日・注意点をわかりやすく整理するサイトです。'
-        f'いま開催中のキャンペーンは<strong>{open_count}件</strong>です。</p>'
-        '<ul class="intro-links">'
-        f'<li><a href="{MNP_PATH}">今MNPするなら？おすすめTOP5</a><span>1年間の実質負担が安い順</span></li>'
-        f'<li><a href="{MATOME_PATH}">開催中まとめ</a><span>キャリア別・終了日順の一覧</span></li>'
-        '<li><a href="guide/campaign-checklist.html">損しないための7つのチェックポイント</a><span>申し込む前に確認</span></li>'
-        '<li><a href="guide/mnp-howto.html">はじめての乗り換え（MNP）ガイド</a><span>準備から開通まで</span></li>'
-        '</ul></section>')
-    index = page(SITE_NAME, list_main(articles, "新着キャンペーン", "", home_intro), sidebar=sidebar(""), path="",
+        f'<p class="list-intro">いま使えるキャンペーンは{live_count}件です。終わったものは下にまとめています。</p>'
+        '<div class="filter"><p>何をしたいですか？</p><div class="filter-tags">'
+        + "".join(f'<button type="button" data-tag="{t}" aria-pressed="{str(not t).lower()}">{n}</button>' for t, n in picks)
+        + '</div><p>並べ方</p><div class="filter-sort"><button type="button" data-sort="date" aria-pressed="true">新しい順</button>'
+        '<button type="button" data-sort="end" aria-pressed="false">終わる日が近い順</button></div></div>'
+        '<p class="first-links">はじめての方は <a href="guide/mnp-howto.html">乗り換えの手順</a>、'
+        f'ドコモなどから移るのが不安な方は <a href="{MNP_PATH}#worry">解約料・メール・家族割の答え</a> をどうぞ。</p>')
+    index = page(SITE_NAME, list_main(articles, "新着キャンペーン", "", home_intro), sidebar=sidebar("", home=True), path="",
                  head=json_ld(site_ld))
     (OUT / "index.html").write_text(render(index, "", nav("", "all")), encoding="utf-8")
 
@@ -702,7 +785,7 @@ def main():
         (OUT / "category" / f"{slug}.html").write_text(render(p, "../", nav("../")), encoding="utf-8")
 
     for a in articles:
-        tags = "".join(f'<span class="tag">{html.escape(t)}</span>' for t in a["tags"])
+        tags = tag_list(a)
         period = f'<p class="period">キャンペーン期間：{html.escape(a["period"])}</p>' if a.get("period") else ""
         source = (f'<p class="source">公式情報：<a href="{html.escape(a["source"])}" target="_blank" rel="noopener">'
                   f'{html.escape(a["source"])}</a></p>') if a.get("source") else ""
@@ -716,19 +799,30 @@ def main():
                  if ended_days > 0 else "")
         point = (f'<aside class="editor-point"><h2>SIMトク速報のひとこと</h2><p>{inline(a["point"])}</p></aside>'
                  if a.get("point") else "")
+        # 「いくらかかる？」は前付け cost_*（あるときだけ）。本文より先に、払う額と使えない人を見せる
+        cost = "".join(f"<dt>{label}</dt><dd>{keep_yen(inline(a[key]))}</dd>" for key, label in (
+            ("cost_phone", "スマホ本体"), ("cost_fee", "契約の手数料"), ("cost_month", "毎月の料金"),
+            ("cost_total", "最初の1年の合計"), ("cost_who", "使える人"), ("cost_exclude", "使えない人"), ("cost_until", "いつまで")) if a.get(key))
+        cost = f'<section class="cost-box"><h2>結局いくらかかる？</h2><dl>{cost}</dl></section>' if cost else ""
+        words = glossary_html(a["title"] + a["body"], 4)
+        # 「結局いくら」の表がある記事は、同じ内容の先頭の箇条書きをくり返さない
+        body = re.sub(r"^\s*<ul>.*?</ul>", "", a["body"], count=1, flags=re.S) if cost else a["body"]
         main_html = f"""<article class="article">
   <p class="article-meta"><time>{a['date'].replace('-', '/')} {a.get('time', '')}</time>{deadline_badge(a)}</p>
   <h1 class="article-title">{html.escape(a['title'])}</h1>
   {PR_NOTE.format("本記事") if aff or A8_LINKMGR_ID else ""}
-  <p class="card-tags">{tags}</p>
   {ended}
+  {cost}
+  {words if cost else ""}
   {thumb(a).replace('class="thumb"', 'class="thumb thumb-large"')}
   {credit}
-  {period}
-  <div class="article-body">{a['body']}</div>
+  {"" if cost else period}
   {point}
+  {"" if cost else words}
+  <div class="article-body">{body}</div>
   {cta_box(aff) if aff else ""}
   {source}
+  <p class="card-tags">{tags}</p>
   {related_html(a)}
   <p class="back"><a href="../index.html">← 記事一覧へ戻る</a></p>
 </article>"""
@@ -817,7 +911,7 @@ def main():
         items.sort(key=lambda a: (a.get("end") or "9999", a["date"]))
         toc.append(f'<a href="#c-{slug_of[c]}">{html.escape(c)}（{len(items)}）</a>')
         sections.append(f'<h2 id="c-{slug_of[c]}">{html.escape(c)}のキャンペーン</h2>{matome_table(items)}'
-                        f'<p class="related-more"><a href="carrier/{slug_of[c]}.html">{html.escape(c)}の記事一覧 →</a></p>')
+                        f'<p class="related-more"><a href="carrier/{slug_of[c]}.html">{html.escape(c)}の記事一覧</a></p>')
     matome_title = f"【{now.year}年{now.month}月】開催中のSIM・スマホのキャンペーンまとめ"
     matome_desc = (f"{now.month}月{now.day}日時点で開催中の携帯各社のキャンペーン{len(open_items)}件を、"
                    "キャリア別・終了日順にまとめました。乗り換え（MNP）特典、端末割引、ポイント還元を毎日更新しています。")
@@ -839,37 +933,46 @@ def main():
     mnp_title = f"今MNPするなら？乗り換えおすすめTOP5【{int(upd[:4])}年{int(upd[5:7])}月】"
     mnp_desc = ("いま他社から乗り換える（MNP）ならどこがおトク？キャッシュバックや割引の大きさだけでなく、"
                 "毎月の維持費とのバランスで選んだおすすめキャンペーンを5つに絞って毎日見直しています。")
-    ranks = []
-    for i, it in enumerate(MNP_TOP5["items"][:5], 1):
+    ranks, rows = [], []
+    top5 = list(enumerate(MNP_TOP5["items"][:5], 1))
+    sim_ranks = [i for i, it in top5 if it.get("cost_year")]  # 通信料で比べる順位（端末だけの項目は表に入れない）
+    device_links = "、".join(f'{i}位は<a href="#rank{i}">スマホ本体を一緒に買う人向け</a>' for i, it in top5 if not it.get("cost_year"))
+    for i, it in top5:
         bg, fg = CARRIER_COLORS.get(it["carrier"], DEFAULT_COLOR)
-        lis = "".join(f"<li>{inline(x)}</li>" for x in it.get("points", []))
+        lis = "".join(f"<li>{keep_yen(inline(x))}</li>" for x in it.get("points", []))
         links = []
         if it.get("article") in slugs:
-            links.append(f'<a href="articles/{it["article"]}.html">くわしい記事を読む →</a>')
+            links.append(f'<a href="articles/{it["article"]}.html">くわしい記事を読む</a>')
         if it.get("source"):
-            links.append(f'<a href="{html.escape(it["source"])}" target="_blank" rel="noopener">公式サイトで確認</a>')
+            links.append(f'<a href="{html.escape(it["source"])}" target="_blank" rel="noopener">公式サイトで確かめる</a>')
         aff = affiliate_for(it["carrier"])
+        until = f'{day_label(it["end"])}まで' if it.get("end") else "受付中（終わる日の発表なし）"
+        year = first_year(it)
+        if it.get("cost_year"):
+            rows.append(f'<li><span class="rank">{i}位</span><a href="#rank{i}">{html.escape(it["carrier"])}</a>'
+                        f'<span class="data">{it.get("data", "")}</span><b class="sum" data-year="{year}">{year:,}円</b>'
+                        f'<span class="monthly">{html.escape(it.get("monthly_short", ""))}</span>'
+                        f'<span class="diff" data-year="{year}"></span></li>')
         ranks.append(
             f'<section class="mnp-rank" id="rank{i}" style="--tbg:{bg};--tfg:{fg}">'
             f'<div class="mnp-rank-head"><span class="mnp-rank-no">{i}<small>位</small></span>'
-            f'<span class="mnp-rank-brand">{html.escape(it["carrier"])}</span>'
-            f'<span class="tag">{html.escape(it.get("type", ""))}</span>{deadline_badge(it)}</div>'
+            f'<span class="mnp-rank-brand">{html.escape(it["carrier"])}</span></div>'
+            + (f'<p class="mnp-rank-for">{html.escape(it["for"])}に</p>' if it.get("for") else "")
             + (f'<figure class="mnp-rank-img"><img src="{html.escape(it["image"])}" alt="{html.escape(it["carrier"])}" '
                f'loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">'
                + (f'<figcaption>画像：{html.escape(it["image_credit"])}</figcaption>' if it.get("image_credit") else "")
                + '</figure>' if it.get("image") else "")
-            + f'<h2 class="mnp-rank-benefit">{html.escape(it["benefit"])}</h2>'
-            f'<p class="mnp-rank-name">{html.escape(it["name"])}</p>'
-            f'<p>{inline(it.get("summary", ""))}</p>'
-            + (f'<dl class="mnp-cost"><div><dt>対象プラン</dt><dd>{html.escape(it["plan"])}</dd></div>'
-               f'<div><dt>月額の目安</dt><dd>{html.escape(it.get("monthly", ""))}</dd></div>'
-               + (f'<div class="mnp-cost-year"><dt>1年間の実質負担</dt><dd>{it["cost_year"]:,}円'
-                  f'<small>（月あたり約{round(it["cost_year"] / 12):,}円）</small></dd></div>'
-                  if it.get("cost_year") else "")
-               + '</dl>' if it.get("plan") else "")
-            + (f'<ul>{lis}</ul>' if lis else "")
-            + (f'<p class="mnp-rank-for">こんな人におすすめ：{html.escape(it["for"])}</p>' if it.get("for") else "")
-            + f'<p class="period">期間：{html.escape(it.get("period") or "終了日未定")}</p>'
+            + f'<h2 class="mnp-rank-benefit">{keep_yen(html.escape(it["benefit"]))}</h2>'
+            + '<dl class="mnp-cost">'
+            + (f'<div class="mnp-cost-year"><dt>最初の1年の合計</dt><dd>{year:,}円</dd></div>' if it.get("cost_year") else "")
+            + f'<div><dt>毎月の料金</dt><dd>{keep_yen(html.escape(it.get("monthly", "")))}</dd></div>'
+            + (f'<div><dt>契約の手数料</dt><dd>{keep_yen(html.escape(fee_of(it)[1]))}</dd></div>' if fee_of(it)[1] else "")
+            + f'<div><dt>プラン</dt><dd>{html.escape(it.get("plan", ""))}</dd></div>'
+            + "".join(f'<div><dt>{html.escape(k)}</dt><dd>{keep_yen(html.escape(v))}</dd></div>' for k, v in it.get("extra", {}).items())
+            + f'<div><dt>いつまで</dt><dd>{until}</dd></div></dl>'
+            + (f'<h3>使うための条件</h3><ul>{lis}</ul>' if lis else "")
+            + f'<details class="more"><summary>このキャンペーンの説明を読む</summary><p>{keep_yen(inline(it.get("summary", "")))}</p>'
+            f'<p>キャンペーン名：{html.escape(it["name"])}</p></details>'
             + f'<p class="mnp-rank-links">{"".join(links)}</p>'
             + (cta_box(aff) if aff else "") + "</section>")
     pick = MNP_TOP5.get("pick")
@@ -879,34 +982,49 @@ def main():
         plis = "".join(f"<li>{inline(x)}</li>" for x in pick.get("points", []))
         plinks = []
         if pick.get("article") in slugs:
-            plinks.append(f'<a href="articles/{pick["article"]}.html">全機種のお得度を記事で見る →</a>')
+            plinks.append(f'<a href="articles/{pick["article"]}.html">全機種のお得度を記事で見る</a>')
         if pick.get("source"):
             plinks.append(f'<a href="{html.escape(pick["source"])}" target="_blank" rel="noopener">公式サイトで確認</a>')
         pick_html = (
             f'<section class="mnp-pick" id="pick" style="--tbg:{bg};--tfg:{fg}">'
-            f'<p class="mnp-pick-kicker">管理人がいまオススメするのは<strong>{html.escape(pick["carrier"])}</strong>です</p>'
+            f'<p class="mnp-pick-kicker">スマホ本体も買い替えるなら、管理人のオススメは<strong>{html.escape(pick["carrier"])}</strong>です</p>'
             + (f'<figure class="mnp-rank-img"><img src="{html.escape(pick["image"])}" alt="{html.escape(pick["carrier"])}" '
                f'loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">'
                + (f'<figcaption>画像：{html.escape(pick["image_credit"])}</figcaption>' if pick.get("image_credit") else "")
                + '</figure>' if pick.get("image") else "")
-            + f'<h2 class="mnp-rank-benefit">{html.escape(pick["headline"])}</h2>'
+            + f'<p class="mnp-pick-why">TOP5の順位は、いまのスマホのまま使うときの通信料が安い順です。{html.escape(pick["carrier"])}はスマホも一緒に買う場合のおすすめなので、順位とは分けています。</p>'
+            f'<h2 class="mnp-rank-benefit">{html.escape(pick["headline"])}</h2>'
             f'<p class="mnp-rank-name">{html.escape(pick.get("name", ""))}</p>'
-            f'<p>{inline(pick.get("summary", ""))}</p>'
-            + (f'<ul>{plis}</ul>' if plis else "")
-            + (f'<p class="mnp-pick-comment">管理人より：{html.escape(pick["comment"])}</p>' if pick.get("comment") else "")
+            + (f'<details class="more"><summary>理由と条件を読む</summary><p>{inline(pick.get("summary", ""))}</p><ul>{plis}</ul></details>' if plis else "")
+            + (f'<p class="mnp-pick-comment">選んだ理由（管理人＝このサイトの運営者）：{html.escape(pick["comment"])}</p>' if pick.get("comment") else "")
             + f'<p class="mnp-rank-links">{"".join(plinks)}</p></section>')
-    mnp_toc = (('<a href="#pick">管理人のイチオシ</a>' if pick else "") + "".join(f'<a href="#rank{i}">{i}位 {html.escape(it["carrier"])}</a>'
-                      for i, it in enumerate(MNP_TOP5["items"][:5], 1)))
+    mnp_table = (
+        '<section class="compare"><h2>いまのスマホのまま乗り換えるなら、安い順にこの' + f'{len(sim_ranks)}社</h2>'
+        '<p class="calc"><label>いまの携帯代 月<input id="now-bill" type="number" inputmode="numeric" value="7000" min="0" step="100">円</label>'
+        '<label>人数<input id="now-people" type="number" inputmode="numeric" value="1" min="1" max="10">人</label>'
+        '<span>数字を変えると、下の金額も変わります（はじめは例として7,000円・1人）。</span></p>'
+        f'<ol class="compare-list">{"".join(rows)}</ol>'
+        '<p class="compare-note">大きい数字は最初の1年に払う合計（割引後の料金12カ月分＋契約の手数料）。通話料とスマホ本体の代金は入っていません。'
+        + (f'{device_links}のため、表には入れていません。' if device_links else "") + '</p></section>'
+        '<script>(function(){var b=document.getElementById("now-bill"),p=document.getElementById("now-people");function f(){var k=Math.max(1,+p.value||1),n=(+b.value||0)*12*k;'
+        'document.querySelectorAll(".sum").forEach(function(c){c.textContent=(k*c.dataset.year).toLocaleString()+"円"});'
+        'document.querySelectorAll(".diff").forEach(function(c){var d=n-k*c.dataset.year;c.textContent="いまより1年で"+Math.abs(d).toLocaleString()+"円"+(d>=0?"安い":"高い")})}'
+        'b.addEventListener("input",f);p.addEventListener("input",f);f()})()</script>')
+    worries = [("電話番号は変わりますか？", "変わりません。乗り換え（MNP）の手続きをすれば、いまの番号のまま使えます。"),
+               ("ドコモの解約にお金はかかりますか？", "長く使っている回線にはかかりません。契約から1年以内にやめると、1,100円かかることがあります。スマホの分割払いが残っていれば、支払いは続きます。"),
+               ("ドコモのメールやdポイントは？", "docomo.ne.jpのアドレスは、解約から31日以内に「ドコモメール持ち運び」を申し込むと月330円で使えます。dポイントは、dアカウントがあれば解約後も使えます。"),
+               ("家族の料金は変わりますか？", "家族割が外れて上がることがあります。家族全員の合計で比べてください。")]
+    mnp_faq = ('<section class="words" id="worry"><h2>乗り換えの心配ごと</h2><dl>'
+               + "".join(f"<div><dt>{q}</dt><dd>{x}</dd></div>" for q, x in worries)
+               + '</dl><p class="related-more"><a href="guide/mnp-howto.html">乗り換えの手順を最初から読む</a></p></section>')
     mnp_main = (f'<article class="article mnp-page"><h1 class="article-title">{mnp_title}</h1>'
-                f'<p class="article-meta"><time datetime="{upd}">{upd.replace("-", "/")} 更新</time></p>'
-                f'{PR_NOTE.format("本記事") if A8_LINKMGR_ID else ""}'
-                f'<p>{html.escape(mnp_desc)}</p>'
-                '<div class="note">選び方：①代表的なプランを1年間使ったときの実質負担（月額料金から割引・還元を引いた金額、通話料・事務手数料は除く）が安い順。'
-                '②「過去にその会社を使った人」「同じ特典を受けたことがある人」が対象外になるキャンペーンは、誰でも使えるとは限らないので載せていません。<br>'
-                '条件は変わることがあるので、申し込む前に必ず各社の公式サイトで確認してください。</div>'
-                f'<nav class="matome-toc">{mnp_toc}</nav>'
-                f'<div class="article-body">{pick_html}{"".join(ranks)}</div>'
-                f'<p class="related-more related-matome"><a href="{MATOME_PATH}">ほかの開催中キャンペーンもまとめて見る →</a></p>'
+                f'<p class="article-meta">毎朝見直しています。順位が最後に変わった日：<time datetime="{upd}">{day_label(upd)}</time></p>'
+                f'{PR_NOTE.format("このページ") if A8_LINKMGR_ID else ""}'
+                '<p>乗り換え（MNP）は、いまの電話番号のまま携帯会社を変えることです。'
+                '<strong>最初の1年に払う合計が安い順</strong>に並べました。前にその会社を使った人が対象外になるキャンペーンは入れていません。</p>'
+                f'{mnp_table}'
+                f'<div class="article-body">{pick_html}{"".join(ranks)}</div>{mnp_faq}'
+                f'<p class="related-more related-matome"><a href="{MATOME_PATH}">ほかの開催中キャンペーンもまとめて見る</a></p>'
                 '</article>')
     mnp_ld = {"@context": "https://schema.org", "@type": "ItemList", "name": mnp_title,
               "itemListElement": [{"@type": "ListItem", "position": i + 1,

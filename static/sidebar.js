@@ -16,7 +16,7 @@
   }
   // 記事一覧と同じサムネイル（公式画像、なければ自動のアイキャッチ画像、それもなければキャリア色のカード）を小さく出す
   function thumb(a) {
-    var eye = a.eyecatch ? root + a.eyecatch : "";
+    var eye = ""; // 小さい枠では縮小画像の文字が読めないので、会社名の色札を使う
     var img = a.image ? '<img class="thumb-img" src="' + esc(a.image) + '" alt="" loading="lazy" ' +
       'referrerpolicy="no-referrer" onerror="' + (eye ? "this.onerror=null;this.src=&#39;" + esc(eye) +
       "&#39;;this.removeAttribute(&#39;referrerpolicy&#39;)" : "this.remove()") + '">' :
@@ -140,4 +140,31 @@
     if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); }
   }, { rootMargin: "400px" });
   io.observe(box);
+})();
+
+// トップと一覧：絞り込み・並べ替え・もっと見る。JavaScriptが動かないときは全部見える。
+(function () {
+  var box = document.querySelector(".cards");
+  if (!box) return;
+  var cards = [].slice.call(box.querySelectorAll(".card"));
+  var more = document.querySelector(".show-more");
+  var tag = "", sort = "date", open = !more, limit = 8;
+  function draw() {
+    var hit = cards.filter(function (c) { return !tag || c.dataset.tags.split(" ").indexOf(tag) >= 0; });
+    hit.sort(function (a, b) {
+      return sort === "end" ? a.dataset.end.localeCompare(b.dataset.end) : b.dataset.date.localeCompare(a.dataset.date);
+    });
+    cards.forEach(function (c) { c.hidden = true; });
+    hit.forEach(function (c, i) { box.appendChild(c); c.hidden = !open && i >= limit; });
+    if (more) { more.hidden = open || hit.length <= limit; more.textContent = "残りの" + (hit.length - limit) + "件も見る"; }
+  }
+  document.querySelectorAll(".filter button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if ("tag" in b.dataset) tag = b.dataset.tag; else sort = b.dataset.sort;
+      b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+      draw();
+    });
+  });
+  if (more) more.addEventListener("click", function () { open = true; draw(); });
+  draw();
 })();
