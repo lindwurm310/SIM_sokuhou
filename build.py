@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """content/*.md から docs/ に静的サイトを生成する（外部ライブラリ不要）。"""
+import hashlib
 import html
 import json
 import re
@@ -144,7 +145,14 @@ CARRIER_SLUGS = {
     "セキュリティ": "security",
     "ゲオモバイル": "geomobile",
     "OPPO": "oppo",
+    "Apple": "apple", "モトローラ": "motorola", "BIC SIM": "bicsim", "PayPay": "paypay",
+    "QTモバイル": "qtmobile", "イオンモバイル": "aeonmobile",
 }
+
+
+def carrier_slug(name):
+    """キャリア別ページのURL名。CARRIER_SLUGS にない名前は、作り直しても変わらない仮の名前にする。"""
+    return CARRIER_SLUGS.get(name) or "c-" + hashlib.sha1(name.encode()).hexdigest()[:8]
 
 
 def parse_front_matter(text):
@@ -622,8 +630,8 @@ def main():
         for a in articles], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     carriers = sorted({a["carrier"] for a in articles},
-                      key=lambda c: list(CARRIER_COLORS).index(c) if c in CARRIER_COLORS else 99)
-    slug_of = {c: CARRIER_SLUGS.get(c, f"carrier{i}") for i, c in enumerate(carriers)}
+                      key=lambda c: (list(CARRIER_COLORS).index(c) if c in CARRIER_COLORS else 99, c))
+    slug_of = {c: carrier_slug(c) for c in carriers}
 
     def nav(root, current=None):
         # current: "all"（トップ）か、キャリア名（キャリア別ページ・記事ページ）。該当するリンクを色付きにする
