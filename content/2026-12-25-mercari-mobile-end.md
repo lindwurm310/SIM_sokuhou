@@ -15,6 +15,7 @@ index: yes
 image: https://mobile.mercari.com/assets/img/b3862eca-92ae-4ccc-80e5-182eff891e44-f7bd3fe7.png
 image_credit: メルカリモバイル公式サイト
 source: https://mobile.mercari.com/notice
+image_check: ng
 ---
 - **サービス終了**：2027年6月30日 23時59分（すべての利用者が対象）
 - **新規申し込み・乗り換え受付**：2026年12月24日16時で終了
