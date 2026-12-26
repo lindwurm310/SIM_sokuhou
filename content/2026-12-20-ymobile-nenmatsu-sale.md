@@ -11,7 +11,7 @@ x_intro: ワイモバイルの年末セールで一括1円が3機種も、思い
 tags: MNP, 一括1円, 事務手数料無料, 端末割引, iPhone, Android
 period: 2026年12月18日〜2027年1月12日 14時59分
 end: 2027-01-12
-updated: 2026-12-24
+updated: 2026-12-27
 image: https://www.ymobile.jp/common_c/images/common/ogp.png
 image_credit: ワイモバイル公式サイト
 cost_phone: **1円**（一括1円の3機種の場合。返す必要はありません）
@@ -88,4 +88,14 @@ iPhone 16を一括で買うなら、上の認定中古iPhone 15（3万7800円）
 
 （12月24日時点の情報です。申し込み前に公式ページで最新の条件を確かめてください）
 
-情報元：[ワイモバイル 年末年始SALE](https://www.ymobile.jp/store/sp/special_sale/)、[ケータイ Watch](https://k-tai.watch.impress.co.jp/docs/news/2166188.html)、[ケータイ Watch（12月23日）](https://k-tai.watch.impress.co.jp/docs/news/2167347.html)
+## 追記：moto g66y 5Gも乗り換えで一括1円に（12月25日）
+
+12月25日から、moto g66y 5Gも年末年始SALEの対象になりました。
+
+- **価格**：他社から乗り換えて「シンプル3 M/L」を契約すると**1円**（12月24日までは2万6640円）
+- **2回線目以降**：すでにワイモバイルを使っている人が、2回線目以降を「シンプル3 M/L」で申し込む場合も1円
+- **期間**：2027年1月12日14時59分まで
+
+セール中の機種代金は2万1996円で、乗り換えなら約2万2000円安くなります。返却の条件はない一括価格なので、そのまま使い続けられます。
+
+情報元：[ワイモバイル 年末年始SALE](https://www.ymobile.jp/store/sp/special_sale/)、[ケータイ Watch](https://k-tai.watch.impress.co.jp/docs/news/2166188.html)、[ケータイ Watch（12月23日）](https://k-tai.watch.impress.co.jp/docs/news/2167347.html)、[ケータイ Watch（12月25日）](https://k-tai.watch.impress.co.jp/docs/news/2168012.html)

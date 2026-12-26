@@ -14,6 +14,7 @@ source: https://www.docomo.ne.jp/info/news_release/2026/12/17_00.html
 image: https://www.docomo.ne.jp/images_osp/common/header/logo_header_ogp.png
 image_credit: ドコモ公式サイト
 image_size: 1200x630
+updated: 2026-12-27
 ---
 - **発表**：12月17日（総務省への報告は12月16日までに3件とも提出）
 - **原因**：5G SA専用の交換機の**2つのソフトウェアのバグ**（メモリー管理の不具合、混雑を抑える機能の不具合）と、通信の集中、作業の判断ミス
@@ -52,4 +53,12 @@ image_size: 1200x630
 
 これまでの障害の様子は[11月16日の障害の記事](/articles/2026-11-17-docomo-5gsa-outage-1116)にまとめています。
 
-情報元：[ドコモ 報道発表資料](https://www.docomo.ne.jp/info/news_release/2026/12/17_00.html)、[ITmedia Mobile（報告書）](https://www.itmedia.co.jp/mobile/articles/2612/17/news057.html)、[ITmedia Mobile（補償）](https://www.itmedia.co.jp/mobile/articles/2612/17/news070.html)
+## 追記：総務省がドコモを文書で行政指導（12月24日）
+
+総務省は12月24日、11月の5G SAの障害3件について、ドコモに再発防止を徹底するよう文書で指導しました。3件とも電気通信事業法の「重大な事故」にあたります。
+
+- 原因への対策だけでなく、リスク管理や検証の仕組みの見直しを求めた
+- 当初「影響なし」としていた緊急通報について、案内のしかたを見直すよう求めた
+- 対策の実施状況を2027年1月末までに報告し、その後も3カ月ごとに報告する
+
+情報元：[ドコモ 報道発表資料](https://www.docomo.ne.jp/info/news_release/2026/12/17_00.html)、[ITmedia Mobile（報告書）](https://www.itmedia.co.jp/mobile/articles/2612/17/news057.html)、[ITmedia Mobile（補償）](https://www.itmedia.co.jp/mobile/articles/2612/17/news070.html)、[総務省 報道資料](https://www.soumu.go.jp/menu_news/s-news/01kiban05_02000411.html)
